@@ -1,0 +1,81 @@
+Project Registration Form (PRF) / Project Synopsis
+
+1. Project Title
+
+	AI-Driven Kinematic Analyzer and Virtual Fitness Companion
+
+2. Objective
+
+	To develop an integrated computer vision and natural language processing application that monitors user exercise form in real-time, provides 	quantitative performance analytics, and utilizes a lightweight conversational AI agent to maintain user motivation.
+
+3. Problem Statement
+
+	Many fitness enthusiasts struggle with maintaining proper form during unsupervised workouts, leading to suboptimal results and potential injuries. 	Furthermore, solo workouts often lack the immediate feedback, accountability, and emotional motivation provided by a human personal trainer.
+
+4. Proposed System & Core Modules
+
+	This project resolves the problem statement through three interconnected AI modules:
+
+	A. Real-Time AI Kinematic Trainer (Module 1)
+	Functionality: Utilizes a standard webcam feed to perform real-time human pose estimation.
+
+	Features:
+
+		Repetition Counting: Accurately tracks cyclical movements (e.g., squats, push-ups).
+
+		Form Correction: Calculates joint angles dynamically to detect posture deviations and provides instant on-screen text warnings.
+
+	B. Pose-to-Performance Analytics Engine (Module 6)
+	Functionality: Aggregates the kinematic data collected during the workout session to evaluate overall exercise efficiency.
+
+	Features:
+
+		Scoring Mechanism: Assigns a "Form Accuracy Score" based on how closely the user's movements matched ideal biomechanical baselines.
+
+		Progress Tracking: Generates end-of-session performance reports highlighting areas of improvement.
+
+	C. Conversational Virtual Gym Buddy (Module 5)
+	Functionality: A fast, lightweight interactive agent designed to simulate the motivational aspects of a human workout partner.
+
+	Features:
+
+		Logic-Driven Interaction: Discusses workout performance based on predefined conditional logic tied directly to the user's Form Accuracy 		Score.
+
+		API-Based NLP: Utilizes a straightforward API call (or keyword-based intent recognition) to respond to basic fitness queries and provide 		contextual encouragement.
+
+5. Proposed Technology Stack
+
+	Frontend / UI: React.js (for a responsive, component-based modern web interface and dashboard).
+
+	Backend Framework: Python with FastAPI or Flask (to create API endpoints bridging the React frontend with the AI models).
+
+	Computer Vision & Pose Estimation: OpenCV, MediaPipe (running on the backend for lightweight, highly accurate skeletal tracking).
+
+	Conversational AI (Lightweight): Direct LLM API integration (e.g., Gemini API or OpenAI API) combined with Python-based conditional logic.
+
+	Data Storage: SQLite or simple JSON/CSV logging for fast, localized storage of session scores.
+
+6. System Workflow
+
+	The user logs into the React.js dashboard and initiates a workout session.
+
+	The frontend captures the video feed and streams it to the Python backend (via WebSockets or HTTP).
+
+	The backend AI Trainer processes the joint coordinates via MediaPipe, counts reps, flags real-time errors, and sends the annotated frames/data back 	to the React UI.
+
+	Upon completion, the Performance Analyzer crunches the session data and outputs a summarized accuracy score to the React dashboard.
+
+	The system passes this score into the Virtual Gym Buddy's logic system. The user interacts with the chatbot component in the React app, which 	fetches lightweight, API-driven conversational responses from the backend.
+
+7. Expected Deliverables
+
+	A modern, component-driven React.js frontend web application.
+
+	A Python backend system (REST APIs/WebSockets) handling computer vision processing and LLM-based chat interactions.
+
+	An analytics summary view detailing repetition counts and form accuracy scores.
+
+🎤 How to Pitch This Specific Scope in Your Viva
+
+"Our project focuses on the core intelligence of a smart fitness ecosystem with a modern, decoupled architecture. We built the frontend using React.js for a responsive user experience, while our Python backend handles the heavy lifting. We use OpenCV and MediaPipe for biomechanical analysis and form correction. For the psychological aspect, we implemented a lightweight, logic-driven conversational agent that uses direct API-based NLP to analyze the user's performance score and provide instant motivation, ensuring the entire full-stack application remains fast and scalable."
+

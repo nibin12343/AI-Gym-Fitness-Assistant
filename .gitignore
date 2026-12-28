@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+nodejs/
+.pnp/
+.pnp.js
+
+# Build outputs
+dist/
+dist-ssr/
+*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+
+# Local SQLite databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Archives & large media
+*.zip
+*.tar.gz
+*.rar
+*.mp4
+*.mov
+*.avi
+
+# Prototype raw pose datasets (optional)
+data/pose_data_*.csv
+
+# Logs & OS files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editor settings
+.vscode/
+.idea/
