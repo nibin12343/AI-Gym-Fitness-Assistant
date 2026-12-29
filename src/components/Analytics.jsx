@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useMemo } from 'react'
 import Header from './Header'
 import BottomNav from './BottomNav'
 import { motion } from 'framer-motion'
-import { Share2, Save } from 'lucide-react'
 import { getWorkoutInfo } from '../utils/workout_descriptions'
 
 const API = 'http://localhost:5000/api'
@@ -124,25 +123,42 @@ const Analytics = ({ setView }) => {
               <div className="flex flex-col items-center justify-center h-64 mt-4 relative z-10">
                 <svg viewBox="0 0 200 200" className="w-48 h-48 drop-shadow-2xl">
                     <circle cx="100" cy="100" r="80" fill="#111" />
-                    {pieSlices.map((slice, i) => (
-                        <motion.path 
-                            key={i} 
-                            d={slice.d} 
-                            fill={slice.color}
+                    {pieSlices.length === 1 ? (
+                        <motion.circle
+                            cx="100"
+                            cy="100"
+                            r="80"
+                            fill={pieSlices[0].color}
                             initial={{ scale: 0 }}
                             animate={{ scale: 1 }}
-                            transition={{ duration: 0.5, delay: i * 0.1 }}
-                            onMouseEnter={() => setHoveredSlice(slice.name)}
+                            transition={{ duration: 0.5 }}
+                            onMouseEnter={() => setHoveredSlice(pieSlices[0].name)}
                             onMouseLeave={() => setHoveredSlice(null)}
-                            style={{ 
-                                opacity: hoveredSlice && hoveredSlice !== slice.name ? 0.4 : 1, 
-                                cursor: 'pointer',
-                                transition: 'opacity 0.3s'
-                            }}
+                            style={{ cursor: 'pointer' }}
                             stroke="#050505"
                             strokeWidth="2"
                         />
-                    ))}
+                    ) : (
+                        pieSlices.map((slice, i) => (
+                            <motion.path 
+                                key={i} 
+                                d={slice.d} 
+                                fill={slice.color}
+                                initial={{ scale: 0 }}
+                                animate={{ scale: 1 }}
+                                transition={{ duration: 0.5, delay: i * 0.1 }}
+                                onMouseEnter={() => setHoveredSlice(slice.name)}
+                                onMouseLeave={() => setHoveredSlice(null)}
+                                style={{ 
+                                    opacity: hoveredSlice && hoveredSlice !== slice.name ? 0.4 : 1, 
+                                    cursor: 'pointer',
+                                    transition: 'opacity 0.3s'
+                                }}
+                                stroke="#050505"
+                                strokeWidth="2"
+                            />
+                        ))
+                    )}
                     {/* Inner hole for donut style */}
                     <circle cx="100" cy="100" r="45" fill="#0A0A0A" /> 
                 </svg>

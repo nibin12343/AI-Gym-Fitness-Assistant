@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react'
+import { useState, useCallback } from 'react'
 import Dashboard from './components/Dashboard'
 import LiveTrainer from './components/LiveTrainer'
 import Analytics from './components/Analytics'

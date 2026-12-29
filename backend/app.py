@@ -17,8 +17,12 @@ except Exception as e:
     model = None
 
 app = Flask(__name__)
-# Enable CORS for the React frontend running on port 5173
-CORS(app, resources={r"/api/*": {"origins": "*"}})
+# Enable CORS for local React frontend origins
+ALLOWED_ORIGINS = os.environ.get(
+    "CORS_ORIGINS",
+    "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173",
+).split(",")
+CORS(app, resources={r"/api/*": {"origins": ALLOWED_ORIGINS}})
 
 DB_PATH = os.path.join(os.path.dirname(__file__), 'gym_database.db')
 
@@ -38,6 +42,9 @@ def init_db():
     ''')
     conn.commit()
     conn.close()
+
+# Ensure database schema exists even when launched via flask run / WSGI
+init_db()
 
 def get_workout_knowledge():
     knowledge = "Here is the knowledge base for various exercises derived from the system:\n"
@@ -71,8 +78,12 @@ def get_status():
 
 @app.route('/api/buddy/chat', methods=['POST'])
 def buddy_chat():
-    data = request.json
-    user_message = data.get('message', '')
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid JSON payload"}), 400
+    user_message = str(data.get('message', '')).strip()[:1000]
+    if not user_message:
+        return jsonify({"error": "Message cannot be empty"}), 400
     
     knowledge = get_workout_knowledge()
     
@@ -153,12 +164,17 @@ def get_history():
 
 @app.route('/api/sessions', methods=['POST'])
 def save_session():
-    data = request.json
-    workout_type = data.get('type', 'Full Body')
-    date = data.get('date', 'Today')
-    duration = data.get('duration', 0)
-    accuracy = data.get('accuracy', 0)
-    volume = data.get('volume', 0)
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify({"error": "Invalid JSON payload"}), 400
+    workout_type = str(data.get('type', 'Full Body')).strip()[:100] or 'Full Body'
+    date = str(data.get('date', 'Today')).strip()[:32] or 'Today'
+    try:
+        duration = max(0, int(data.get('duration', 0)))
+        accuracy = max(0, min(100, int(data.get('accuracy', 0))))
+        volume = max(0, int(data.get('volume', 0)))
+    except (TypeError, ValueError):
+        return jsonify({"error": "duration, accuracy, and volume must be integers"}), 400
 
     # Save to database
     conn = sqlite3.connect(DB_PATH)
@@ -174,6 +190,8 @@ def save_session():
 
 if __name__ == '__main__':
     init_db()
-    print("Starting Flask server on port 5000...")
-    # Run on port 5000
-    app.run(host='0.0.0.0', port=5000, debug=True, use_reloader=False)
+    host = os.environ.get('FLASK_HOST', '127.0.0.1')
+    port = int(os.environ.get('FLASK_PORT', '5000'))
+    debug = os.environ.get('FLASK_DEBUG', 'false').lower() == 'true'
+    print(f"Starting Flask server on {host}:{port}...")
+    app.run(host=host, port=port, debug=debug, use_reloader=False)

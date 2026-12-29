@@ -58,17 +58,17 @@ states:
 feedback:
   hips_too_high:
     condition: "body_line_angle > 185"
-    message: "Kalçanız çok yukarıda! Vücudunuzu düz hale getirin."
+    message: "Hips too high! Keep your body straight."
     severity: warning
   
   hips_sagging:
     condition: "body_line_angle < 165 and body_line_angle > 140"
-    message: "Kalçanız düşüyor! Core kaslarınızı sıkın."
+    message: "Hips sagging! Tighten your core."
     severity: warning
   
   good_form:
     condition: "body_line_angle >= 170 and body_line_angle <= 180"
-    message: "Mükemmel form! Devam edin."
+    message: "Great form! Keep holding."
     severity: info
 
 calibration:

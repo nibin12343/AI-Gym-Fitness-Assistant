@@ -66,17 +66,17 @@ min_rep_duration: 1.0
 feedback:
   knee_over_toe:
     condition: "left_knee_x > left_ankle_x + 50"
-    message: "Diziniz ayak parmağınızı geçiyor!"
+    message: "Your knee is moving past your toes!"
     severity: warning
   
   torso_leaning:
     condition: "torso_angle < 70"
-    message: "Gövdenizi dik tutun!"
+    message: "Keep your torso upright!"
     severity: warning
   
   back_knee_touch:
     condition: "right_knee_y > right_ankle_y - 20"
-    message: "Arka diz yere değmemeli!"
+    message: "Don't let your back knee hit the floor!"
     severity: info
 
 calibration:

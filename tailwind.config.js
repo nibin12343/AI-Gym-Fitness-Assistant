@@ -12,7 +12,9 @@ export default {
         "secondary": "#00eefc",
         "tertiary": "#ff7350",
         "background": "#0e0e0e",
+        "on-background": "#ffffff",
         "surface": "#1a1a1a",
+        "on-surface": "#ffffff",
       },
       fontFamily: {
         "headline": ["Space Grotesk", "sans-serif"],

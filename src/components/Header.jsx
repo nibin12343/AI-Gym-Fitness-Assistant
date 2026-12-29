@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 
 const API = 'http://localhost:5000/api'
@@ -16,14 +16,15 @@ const Header = () => {
       .then(data => {
         if (data.sessions && data.sessions.length > 0) {
           const notifs = data.sessions.map((s, index) => {
-            const isHighAcc = (s.accuracy || 85) >= 90;
+            const acc = s.accuracy ?? 0;
+            const isHighAcc = acc >= 90;
             return {
               id: s.id,
               date: s.date,
               type: s.type,
               message: isHighAcc 
-                ? `🏆 Congratulations! You nailed your ${s.type} session with ${s.accuracy || 85}% accuracy.`
-                : `💪 Good effort on ${s.type}! Focus on form to push past ${s.accuracy || 85}% next time.`,
+                ? `🏆 Congratulations! You nailed your ${s.type} session with ${acc}% accuracy.`
+                : `💪 Good effort on ${s.type}! Focus on form to push past ${acc}% next time.`,
               isNew: index === 0 // Mark the most recent session as new
             }
           });
@@ -51,12 +52,8 @@ const Header = () => {
   return (
     <header className="fixed top-0 w-full z-50 bg-[#0e0e0e]/60 backdrop-blur-xl flex justify-between items-center px-6 h-16">
       <div className="flex items-center gap-3">
-        <div className="w-8 h-8 rounded-full overflow-hidden border border-primary-dim/20">
-          <img 
-            alt="User Profile" 
-            className="w-full h-full object-cover" 
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuAaQ-rkwTocNJzVYNdhotoNCdg4ZsBCN2H2F-DWKcxW9a_KV3ZeJJIK_OD09Gj743OxddsoGv3Vp0CLRYdVy7q2IC24RQlwg_mkURIh3yDEwpjLleiHqEz9V86HpjhIfyZw8v5aZ142QpOIGi1cZNgJboEF4ZLz-TzXpEf-UyB_4ftoE6TMvwtvMncDM4rBhgpWEeP3s4qJen_nabDF3U1WZxYvATYWTuEa239i9Ysga5l8wbkKZ3NnmWiCVD1EFh4-Aujyp9riNJyU"
-          />
+        <div className="w-8 h-8 rounded-full overflow-hidden border border-primary-dim/30 bg-primary/10 flex items-center justify-center">
+          <span className="material-symbols-outlined text-primary text-lg">person</span>
         </div>
         <h1 className="text-xl font-black italic tracking-tighter text-[#CCFF00] font-headline">WORK OUT AI</h1>
       </div>
@@ -99,11 +96,7 @@ const Header = () => {
                         <span className="text-[9px] text-[#CCFF00] uppercase font-bold tracking-widest">{notif.type}</span>
                         {/* Make sure the date renders clearly */}
                         <span className="text-[9px] text-white/30 tracking-widest font-bold">
-                          {(() => {
-                            if (!notif.date) return '';
-                            const d = new Date(notif.date.replace(/(\d{2})\/(\d{2})\/(\d{4})/, '$3-$2-$1'));
-                            return isNaN(d) ? notif.date : notif.date; 
-                          })()}
+                          {notif.date || ''}
                         </span>
                       </div>
                       <p className="text-white/80 text-xs leading-relaxed font-body">

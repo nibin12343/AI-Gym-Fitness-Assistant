@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useState, useEffect } from 'react'
 import Header from './Header'
 import BottomNav from './BottomNav'
 import { Play } from 'lucide-react'
@@ -10,9 +10,9 @@ const Dashboard = ({ setView }) => {
   const [sessions, setSessions] = useState([])
 
   useEffect(() => {
-    fetch(`${API}/sessions`)
+    fetch(`${API}/history`)
       .then(res => res.json())
-      .then(data => setSessions(data.sessions))
+      .then(data => setSessions(data.history || []))
       .catch(err => console.error("Failed to load sessions", err))
   }, [])
 
@@ -108,10 +108,25 @@ const Dashboard = ({ setView }) => {
                   </defs>
                   {(() => {
                     const data = [...sessions].reverse().slice(-7)
-                    if (data.length < 2) return null
+                    if (data.length === 0) return null
+
+                    const getY = (acc) => 150 - (acc * 1.2) // Scaling 100% to fit 150 height
+
+                    if (data.length === 1) {
+                      return (
+                        <motion.circle
+                          initial={{ scale: 0 }}
+                          animate={{ scale: 1 }}
+                          cx={350}
+                          cy={getY(data[0].accuracy ?? 0)}
+                          r="6"
+                          fill="#00eefc"
+                          className="drop-shadow-[0_0_8px_#00eefc]"
+                        />
+                      )
+                    }
 
                     const stepX = 700 / (data.length - 1)
-                    const getY = (acc) => 150 - (acc * 1.2) // Scaling 100% to fit 150 height
 
                     let path = `M 0 ${getY(data[0].accuracy ?? 0)}`
                     let area = `M 0 150 L 0 ${getY(data[0].accuracy ?? 0)}`
@@ -139,31 +154,41 @@ const Dashboard = ({ setView }) => {
                 </svg>
                 <div className="absolute -bottom-12 left-0 w-full flex justify-between">
                   {sessions.length > 0 ? (
-                    [...sessions].reverse().slice(-7).map((s, i) => {
-                      // Helper to parse date string back to dd/mm/yyyy
-                      let day = '', month = '', year = new Date().getFullYear();
-                      if (s.date && s.date.toLowerCase() !== 'today') {
-                        const parts = s.date.split('/');
-                        day = parts[0]?.padStart(2, '0') || '01';
-                        month = parts[1]?.padStart(2, '0') || '01';
-                        if (parts.length > 2) year = parts[2];
-                      } else {
-                        const d = new Date();
-                        day = String(d.getDate()).padStart(2, '0');
-                        month = String(d.getMonth() + 1).padStart(2, '0');
-                      }
-                      const label = `${day}/${month}/${year}`;
+                    (() => {
+                      const recent = [...sessions].reverse().slice(-7)
+                      return recent.map((s, i) => {
+                        // Helper to parse date string back to dd/mm/yyyy
+                        let day = '', month = '', year = new Date().getFullYear();
+                        if (s.date && s.date.toLowerCase() !== 'today') {
+                          const parts = s.date.split('/');
+                          day = parts[0]?.padStart(2, '0') || '01';
+                          month = parts[1]?.padStart(2, '0') || '01';
+                          if (parts.length > 2) year = parts[2];
+                        } else {
+                          const d = new Date();
+                          day = String(d.getDate()).padStart(2, '0');
+                          month = String(d.getMonth() + 1).padStart(2, '0');
+                        }
+                        const label = `${day}/${month}/${year}`;
 
-                      // For extreme left and right labels, adjust alignment so it doesn't get clipped.
-                      const alignment = i === 0 ? 'items-start' : i === ([...sessions].reverse().slice(-7).length - 1) ? 'items-end' : 'items-center';
+                        // For extreme left and right labels, adjust alignment so it doesn't get clipped.
+                        const alignment = recent.length === 1
+                          ? 'items-center'
+                          : i === 0
+                            ? 'items-start'
+                            : i === recent.length - 1
+                              ? 'items-end'
+                              : 'items-center';
+                        const itemWidth = recent.length === 1 ? '100%' : `${100 / (recent.length - 1)}%`;
 
-                      return (
-                        <div key={i} className={`flex flex-col ${alignment}`} style={{ width: `${100 / ([...sessions].reverse().slice(-7).length - 1)}%` }}>
-                          <div className="w-[1px] h-3 bg-white/20 mb-2"></div>
-                          <span className="font-headline font-bold text-xs text-white tracking-widest uppercase">{label}</span>
-                        </div>
-                      )
-                    })
+                        return (
+                          <div key={i} className={`flex flex-col ${alignment}`} style={{ width: itemWidth }}>
+                            <div className="w-[1px] h-3 bg-white/20 mb-2"></div>
+                            <span className="font-headline font-bold text-xs text-white tracking-widest uppercase">{label}</span>
+                          </div>
+                        )
+                      })
+                    })()
                   ) : (
                     ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'].map(day => (
                       <div key={day} className="flex flex-col items-center">
@@ -182,7 +207,14 @@ const Dashboard = ({ setView }) => {
         <section className="space-y-6">
           <div className="flex justify-between items-center">
             <h3 className="text-2xl font-black font-headline italic tracking-tight uppercase">RECENT SESSIONS</h3>
-            {sessions.length > 0 && <button className="text-primary font-body text-xs tracking-widest border-b border-primary/30 pb-1">VIEW ALL HISTORY</button>}
+            {sessions.length > 0 && (
+              <button
+                onClick={() => setView('analytics')}
+                className="text-primary font-body text-xs tracking-widest border-b border-primary/30 pb-1 hover:opacity-80 transition-opacity"
+              >
+                VIEW ALL HISTORY
+              </button>
+            )}
           </div>
 
           {sessions.length === 0 ? (
@@ -198,7 +230,7 @@ const Dashboard = ({ setView }) => {
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {sessions.map((s, i) => (
+              {sessions.slice(0, 5).map((s, i) => (
                 <SessionCard
                   key={s.id}
                   title={s.type}

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import Header from './Header'
 import BottomNav from './BottomNav'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -18,19 +18,19 @@ const LiveTrainer = ({ setView, showToast }) => {
   const repCounterRef = useRef(null)   // RepCounter instance
   const accuracyPenaltyRef = useRef(0)
   const startTimeRef = useRef(null)
+  const elapsedBeforePauseRef = useRef(0)
   const timerIntervalRef = useRef(null)
 
   const [exerciseIndex, setExerciseIndex] = useState(0)
   const [started, setStarted] = useState(false)
+  const [paused, setPaused] = useState(false)
   const [reps, setReps] = useState(0)
   const [accuracy, setAccuracy] = useState(100)
   const [timer, setTimer] = useState('00:00')
   const [formCue, setFormCue] = useState('')
   const [cameraReady, setCameraReady] = useState(false)
   const [saving, setSaving] = useState(false)
-  const [angle, setAngle] = useState(180)
   const [activeSide, setActiveSide] = useState('R')
-  const [repState, setRepState] = useState({ upThreshold: 160, downThreshold: 90 })
 
   const [devices, setDevices] = useState([])
   const [selectedDeviceId, setSelectedDeviceId] = useState('')
@@ -55,7 +55,7 @@ const LiveTrainer = ({ setView, showToast }) => {
       drawingUtils.drawLandmarks(ctx, results.poseLandmarks, { color: '#B3FF00', lineWidth: 1, radius: 4 })
     }
 
-    if (!started || !repCounterRef.current) return
+    if (!started || paused || !repCounterRef.current) return
 
     const lm = results.poseLandmarks
 
@@ -63,9 +63,7 @@ const LiveTrainer = ({ setView, showToast }) => {
     const result = repCounterRef.current.update(lm)
 
     // Update UI state from engine result
-    setAngle(result.angle)
     setActiveSide(result.side)
-    setRepState({ upThreshold: result.upThreshold, downThreshold: result.downThreshold })
     setReps(result.reps)
 
     // Form accuracy
@@ -90,7 +88,7 @@ const LiveTrainer = ({ setView, showToast }) => {
       ctx.fillText(label, joint.x * width + 6, joint.y * height - 10)
       ctx.shadowBlur = 0
     }
-  }, [started])
+  }, [started, paused])
 
   // ── Enumerate Cameras ─────────────────────────────────────────
   // Scoring: strongly prefer built-in laptop cameras, block phone/virtual cameras.
@@ -151,19 +149,24 @@ const LiveTrainer = ({ setView, showToast }) => {
       }
     }
     getDevices()
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   // ── Frame Loop ────────────────────────────────────────────────
-  const processFrame = async () => {
-    if (videoRef.current && poseRef.current && videoRef.current.readyState >= 2) {
-      await poseRef.current.send({ image: videoRef.current })
+  const processFrame = useCallback(async () => {
+    try {
+      if (videoRef.current && poseRef.current && videoRef.current.readyState >= 2) {
+        await poseRef.current.send({ image: videoRef.current })
+      }
+    } catch (e) {
+      console.error('Pose frame processing error:', e)
     }
     animFrameRef.current = requestAnimationFrame(processFrame)
-  }
+  }, [])
 
   // ── Start Stream ──────────────────────────────────────────────
   useEffect(() => {
+    let isMounted = true
+
     const startStream = async () => {
       if (!selectedDeviceId) return
 
@@ -185,11 +188,21 @@ const LiveTrainer = ({ setView, showToast }) => {
             height: { ideal: 720 }
           }
         })
+
+        if (!isMounted || !videoRef.current) {
+          stream.getTracks().forEach(t => t.stop())
+          return
+        }
         
         videoRef.current.srcObject = stream
         streamRef.current = stream
 
         videoRef.current.onloadedmetadata = () => {
+          if (!isMounted || !videoRef.current) return
+          if (canvasRef.current && videoRef.current.videoWidth && videoRef.current.videoHeight) {
+            canvasRef.current.width = videoRef.current.videoWidth
+            canvasRef.current.height = videoRef.current.videoHeight
+          }
           videoRef.current.play()
           setCameraReady(true)
           processFrame()
@@ -201,10 +214,12 @@ const LiveTrainer = ({ setView, showToast }) => {
     startStream()
     
     return () => {
+      isMounted = false
       if (streamRef.current) streamRef.current.getTracks().forEach(t => t.stop())
       if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current)
+      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current)
     }
-  }, [selectedDeviceId])
+  }, [selectedDeviceId, processFrame])
 
   // ── MediaPipe Init ────────────────────────────────────────────
   useEffect(() => {
@@ -242,18 +257,41 @@ const LiveTrainer = ({ setView, showToast }) => {
     }
 
     accuracyPenaltyRef.current = 0
+    elapsedBeforePauseRef.current = 0
     setReps(0)
     setAccuracy(100)
     setFormCue('')
+    setTimer('00:00')
+    setPaused(false)
     setStarted(true)
     startTimeRef.current = Date.now()
 
+    if (timerIntervalRef.current) clearInterval(timerIntervalRef.current)
     timerIntervalRef.current = setInterval(() => {
-      const elapsed = Math.floor((Date.now() - startTimeRef.current) / 1000)
+      const elapsed = Math.floor((elapsedBeforePauseRef.current + (Date.now() - startTimeRef.current)) / 1000)
       const m = String(Math.floor(elapsed / 60)).padStart(2, '0')
       const s = String(elapsed % 60).padStart(2, '0')
       setTimer(`${m}:${s}`)
     }, 1000)
+  }
+
+  // ── Pause / Resume Session ─────────────────────────────────────
+  const handleTogglePause = () => {
+    if (!started) return
+    if (!paused) {
+      if (timerIntervalRef.current) clearInterval(timerIntervalRef.current)
+      elapsedBeforePauseRef.current += Date.now() - startTimeRef.current
+      setPaused(true)
+    } else {
+      startTimeRef.current = Date.now()
+      timerIntervalRef.current = setInterval(() => {
+        const elapsed = Math.floor((elapsedBeforePauseRef.current + (Date.now() - startTimeRef.current)) / 1000)
+        const m = String(Math.floor(elapsed / 60)).padStart(2, '0')
+        const s = String(elapsed % 60).padStart(2, '0')
+        setTimer(`${m}:${s}`)
+      }, 1000)
+      setPaused(false)
+    }
   }
 
   // ── End Workout & Submit ───────────────────────────────────────
@@ -263,9 +301,8 @@ const LiveTrainer = ({ setView, showToast }) => {
     if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current)
 
     const finalReps = repCounterRef.current?._count ?? reps
-    const durationMin = startTimeRef.current
-      ? Math.round((Date.now() - startTimeRef.current) / 60000)
-      : 0
+    const totalElapsedMs = elapsedBeforePauseRef.current + (paused || !startTimeRef.current ? 0 : Date.now() - startTimeRef.current)
+    const durationMin = Math.round(totalElapsedMs / 60000)
 
     setSaving(true)
     try {
@@ -277,7 +314,7 @@ const LiveTrainer = ({ setView, showToast }) => {
           date: new Date().toLocaleDateString('en-IN'),
           duration: durationMin || 1,
           accuracy: accuracy,
-          volume: finalReps * 10
+          volume: finalReps
         })
       })
     } catch (e) {
@@ -295,10 +332,6 @@ const LiveTrainer = ({ setView, showToast }) => {
       poseRef.current.onResults(onResults)
     }
   }, [onResults])
-
-  const progressAngle = repState
-    ? Math.max(0, Math.min(100, (angle - repState.downThreshold) / (repState.upThreshold - repState.downThreshold) * 100))
-    : 0
 
   return (
     <div className="bg-surface min-h-screen text-on-surface font-body overflow-hidden">
@@ -319,9 +352,9 @@ const LiveTrainer = ({ setView, showToast }) => {
           {/* Canvas Skeleton Overlay */}
           <canvas
             ref={canvasRef}
-            className="absolute inset-0 w-full h-full scale-x-[-1] pointer-events-none"
-            width={640}
-            height={480}
+            className="absolute inset-0 w-full h-full object-cover scale-x-[-1] pointer-events-none"
+            width={1280}
+            height={720}
             style={{ opacity: cameraReady ? 1 : 0 }}
           />
 
@@ -449,10 +482,10 @@ const LiveTrainer = ({ setView, showToast }) => {
                 ) : (
                   <>
                     <button
-                      disabled
-                      className="bg-white/5 text-white/20 px-8 py-3 rounded-full font-headline font-bold text-sm tracking-widest border border-white/5 uppercase cursor-not-allowed"
+                      onClick={handleTogglePause}
+                      className="bg-white/10 hover:bg-white/20 text-white px-8 py-3 rounded-full font-headline font-bold text-sm tracking-widest border border-white/15 uppercase transition-all active:scale-95"
                     >
-                      PAUSE
+                      {paused ? 'RESUME' : 'PAUSE'}
                     </button>
                     <button
                       onClick={handleEndWorkout}

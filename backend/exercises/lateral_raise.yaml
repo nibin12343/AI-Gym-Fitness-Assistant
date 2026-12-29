@@ -54,17 +54,17 @@ min_rep_duration: 0.6
 feedback:
   swinging:
     condition: "abs(left_hip_y - right_hip_y) > 30"
-    message: "Sallanmayın! Kontrollü hareket edin."
+    message: "Don't swing! Move with control."
     severity: warning
   
   too_high:
     condition: "angle > 100"
-    message: "Kolları omuz hizasından yukarı kaldırmayın!"
+    message: "Don't raise your arms above shoulder height!"
     severity: warning
   
   bent_elbows:
     condition: "abs(left_shoulder_x - left_wrist_x) < 50"
-    message: "Kollarınızı hafif bükük tutun ama daha fazla düzleştirin!"
+    message: "Keep a slight bend in your elbows, don't bend too much!"
     severity: info
 
 calibration:

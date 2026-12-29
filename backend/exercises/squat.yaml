@@ -63,17 +63,17 @@ min_rep_duration: 0.8  # Minimum tekrar süresi (saniye)
 feedback:
   knees_caving:
     condition: "left_knee_x < left_ankle_x - 20"
-    message: "Dizler içe kaçıyor! Dizleri ayak hizasında tutun."
+    message: "Knees caving inward! Keep your knees aligned with your toes."
     severity: warning
   
   leaning_forward:
     condition: "left_shoulder_x > left_hip_x + 50"
-    message: "Çok öne eğiliyorsunuz! Göğsünüzü dik tutun."
+    message: "Leaning too far forward! Keep your chest upright."
     severity: warning
   
   not_deep_enough:
     condition: "angle > 100 and angle < 130"
-    message: "Daha derine inin!"
+    message: "Go deeper!"
     severity: info
 
 # Kalibrasyon ayarları

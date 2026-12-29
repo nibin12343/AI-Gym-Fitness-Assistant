@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import Header from './Header'
 import BottomNav from './BottomNav'
 import { motion } from 'framer-motion'
@@ -103,7 +103,12 @@ const GymBuddy = ({ setView }) => {
       {/* Input Dock */}
       <div className="fixed bottom-24 left-0 w-full px-4 z-50">
         <div className="max-w-4xl mx-auto bg-white/5 backdrop-blur-xl border border-white/10 rounded-full p-2 flex items-center gap-3 shadow-2xl">
-          <button className="w-10 h-10 rounded-full flex items-center justify-center text-white/40 hover:text-primary transition-colors">
+          <button
+            onClick={() => setMessages([])}
+            title="New Chat"
+            aria-label="New Chat"
+            className="w-10 h-10 rounded-full flex items-center justify-center text-white/40 hover:text-primary transition-colors"
+          >
             <PlusCircle size={20} />
           </button>
           <input

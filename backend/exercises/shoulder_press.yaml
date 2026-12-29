@@ -63,12 +63,12 @@ min_rep_duration: 0.8
 feedback:
   arching_back:
     condition: "left_shoulder_y < left_hip_y - 100"
-    message: "Sırtınızı kavisletmeyin! Core'u sıkın."
+    message: "Don't arch your lower back! Brace your core."
     severity: warning
   
   uneven_arms:
     condition: "abs(left_wrist_y - right_wrist_y) > 50"
-    message: "Kollarınızı eşit kaldırın!"
+    message: "Press both arms evenly!"
     severity: warning
 
 calibration:

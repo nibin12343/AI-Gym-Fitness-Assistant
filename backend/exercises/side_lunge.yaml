@@ -56,12 +56,12 @@ min_rep_duration: 1.0
 feedback:
   knee_caving:
     condition: "left_knee_x < left_ankle_x"
-    message: "Diziniz içe kaçıyor!"
+    message: "Your knee is caving inward!"
     severity: warning
   
   standing_leg_bent:
     condition: "standing_leg_angle < 160"
-    message: "Sabit bacağınızı düz tutun!"
+    message: "Keep your trailing leg straight!"
     severity: warning
 
 calibration:

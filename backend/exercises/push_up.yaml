@@ -63,17 +63,17 @@ min_rep_duration: 1.0
 feedback:
   hips_too_high:
     condition: "left_hip_y < left_shoulder_y - 30"
-    message: "Kalçanız çok yukarıda! Vücudunuzu düz tutun."
+    message: "Hips too high! Keep your body in a straight line."
     severity: warning
   
   hips_sagging:
     condition: "left_hip_y > left_shoulder_y + 50"
-    message: "Kalçanız düşüyor! Core kaslarınızı sıkın."
+    message: "Hips sagging! Tighten your core."
     severity: warning
   
   arms_too_wide:
     condition: "abs(left_elbow_x - left_shoulder_x) > 100"
-    message: "Kollarınız çok açık!"
+    message: "Arms too wide!"
     severity: info
 
 # Kalibrasyon

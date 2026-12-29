@@ -9,7 +9,6 @@
 
 const MIN_VISIBILITY = 0.5    // below this, the landmark is considered unreliable
 const REP_COOLDOWN_MS = 1000   // minimum milliseconds between any two rep counts
-const ANGLE_SMOOTHING = 0.4    // for EMA filter to prevent jitter (lower = smoother)
 const ASPECT_RATIO = 16 / 9    // Typical webcam aspect ratio multiplier for X coords
 
 // MediaPipe Pose landmark indices
@@ -94,7 +93,8 @@ const EXERCISE_CONFIG = {
       const el = lm[s === 'L' ? LM.L_ELBOW    : LM.R_ELBOW]
       const hip = lm[s === 'L'? LM.L_HIP      : LM.R_HIP]
       if (!sh || !el || !hip) return false
-      const swingAngle = getAngle(sh, el, hip)
+      // Angle at the shoulder (elbow -> shoulder -> hip) measures upper-arm swing
+      const swingAngle = getAngle(el, sh, hip)
       return swingAngle < 45
     },
     formCue: 'Keep elbows tucked tightly to your sides! Do not swing your arms.',
@@ -136,14 +136,13 @@ export class RepCounter {
     const rawAngle = getAngle(A, B, C)
     
     // Smooth angle (Dynamic EMA filter based on velocity)
-    if (!this._angle) {
+    if (this._angle === null) {
       this._angle = rawAngle
     } else {
       const delta = Math.abs(rawAngle - this._angle)
       // Faster movement = less smoothing (higher alpha) to stay responsive
       // Slower movement = more smoothing (lower alpha) to reduce jitter on holds
-      const dynamicAlpha = Math.min(0.8, Math.max(0.15, delta / 30))
-      const alpha = Math.max(ANGLE_SMOOTHING, dynamicAlpha)
+      const alpha = Math.min(0.8, Math.max(0.15, delta / 30))
       this._angle = this._angle * (1 - alpha) + rawAngle * alpha
     }
     
@@ -190,7 +189,7 @@ export class RepCounter {
   _result() {
     return {
       reps: this._count,
-      angle: Math.round(this._angle),
+      angle: Math.round(this._angle ?? 180),
       stage: this._stage,
       side: this.side,
       formGood: this._formGood,
@@ -206,7 +205,7 @@ export class RepCounter {
   reset() {
     this._count = 0
     this._stage = null
-    this._angle = 180
+    this._angle = null
     this._formGood = true
     this._lastRepTime = 0
     this._hasHitBottom = false

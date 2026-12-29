@@ -1,5 +1,3 @@
-import React from 'react'
-
 const navItems = [
   { id: 'dashboard', label: 'DASHBOARD', icon: 'grid_view' },
   { id: 'workout',   label: 'WORKOUT',   icon: 'fitness_center' },
